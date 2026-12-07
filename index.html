@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>התפריט – Tzuf & Dor</title>
+<meta name="claude:search" content="A wedding menu shown as a small printed card that opens like a book. The first screen is the cover with a T and D monogram in an oval frame; swiping or tapping turns the page in a 3D flip to reveal the courses in Hebrew with script course headings. Ivory paper, taupe ink, fine double border.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, tender, quiet — a printed wedding menu, nothing else on screen.
+   IDEA: the real folded menu card on the table; it opens like a book (spine on the right, Hebrew).
+   PICTURE: the card itself, ~90% of the viewport; the cover leaf turns in 3D under the finger.
+   COLOUR and TYPE: ivory paper, taupe-brown ink, linen table; Synopsis (Hebrew), Cormorant + Pinyon Script.
+   LAYOUT: one centred card sized by the viewport, a quiet hint under it. */
+@font-face{font-family:'Synopsis';src:url('synopsis-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Synopsis';src:url('synopsis-demibold.ttf') format('truetype');font-weight:600;font-display:swap}
+:root{color-scheme:light;--table:#e7e1d6;--paper:#fbf8f2;--ink:#4f4434;--deep:#463b2d;--soft:#9a8a70;--rule:#cdbfa8;
+  --w:min(95vw, calc((100svh - 64px) / 2.2), 540px);--h:calc(var(--w) * 2.2)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 30%,#f1ece4 0%,var(--table) 60%,#d9d1c4 100%);color:var(--ink);
+  font-family:'Synopsis',system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{display:flex;flex-direction:column;align-items:center;gap:calc(var(--w)*0.04)}
+.book{position:relative;width:var(--w);height:var(--h);perspective:calc(var(--w)*4);touch-action:pan-y}
+.page,.face{position:absolute;inset:0;background:var(--paper);overflow:hidden;
+  box-shadow:0 1px 2px rgba(70,55,35,.18),0 calc(var(--w)*.04) calc(var(--w)*.09) rgba(70,55,35,.18)}
+.page::before,.face::before{content:"";position:absolute;inset:calc(var(--w)*.036);border:1px solid var(--rule);pointer-events:none}
+.page::after,.face::after{content:"";position:absolute;inset:calc(var(--w)*.048);border:.6px solid #d6cab6;pointer-events:none}
+.leaf{position:absolute;inset:0;transform-origin:100% 50%;transform-style:preserve-3d;will-change:transform;cursor:grab;z-index:2}
+.leaf.anim{transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg);background:#f6f2ea}
+.face .gloss,.shade{position:absolute;inset:0;pointer-events:none;opacity:0}
+.face .gloss{background:linear-gradient(90deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 70%,rgba(70,55,35,.08) 100%)}
+.shade{z-index:1;background:linear-gradient(270deg,rgba(60,45,25,.28),rgba(60,45,25,0) 70%)}
+.open-btn{position:absolute;inset:0;z-index:3;background:none;border:0;cursor:grab;touch-action:pinch-zoom}
+body.zoomed .open-btn{touch-action:auto;pointer-events:none}
+body{overflow:auto}
+.open-btn:focus-visible{outline:2px solid var(--deep);outline-offset:4px}
+.hint{font-size:calc(var(--w)*0.034);color:var(--soft);letter-spacing:.3px;display:flex;align-items:center;gap:8px;min-height:44px;transition:opacity .4s}
+.arrow{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@keyframes peek{0%,100%{transform:rotateY(0)}45%{transform:rotateY(24deg)}}
+.leaf.peek{animation:peek 1.6s ease-in-out}
+</style>
+
+<style>
+.cover{display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--deep)}
+.cover .kids{position:absolute;left:5%;top:47%;width:90%;opacity:.55;transform:translateY(-50%)}
+.cover .mono{position:absolute;left:50%;top:47%;width:45.5%;transform:translate(-50%,-50%)}
+.names{display:flex;align-items:baseline;justify-content:center;gap:.35em;font-family:'Cormorant Garamond',serif;letter-spacing:.07em;direction:ltr}
+.names i{font-style:normal;font-family:'Pinyon Script',cursive;letter-spacing:0;font-size:1.06em}
+.cover .names{margin-top:auto;font-size:calc(var(--w)*.077)}
+.cover .sub{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:calc(var(--w)*.027);letter-spacing:.42em;margin:calc(var(--w)*.014) 0 calc(var(--w)*.21);direction:ltr}
+</style>
+
+<style>
+.menu{display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--w)*.1) calc(var(--w)*.105) calc(var(--w)*.09)}
+.menu .mono{width:16%}
+.menu h1{margin:calc(var(--w)*.027) 0 0;font:500 calc(var(--w)*0.0643)/1.2 'Cormorant Garamond',serif;letter-spacing:.35em;color:var(--deep);direction:ltr;padding-left:.35em}
+.menu h2{margin:calc(var(--w)*.036) 0 0;font:400 calc(var(--w)*0.0719)/1.2 'Pinyon Script',cursive;color:var(--deep);direction:ltr}
+.menu .share{margin:calc(var(--w)*.009) 0 0;font-size:calc(var(--w)*0.0384);line-height:1.5;text-wrap:balance}
+.dish{margin:calc(var(--w)*.009) 0 0;font-size:calc(var(--w)*0.0409);line-height:1.4;font-weight:600;color:var(--deep)}
+.dish+.desc+.dish{margin-top:calc(var(--w)*.023)}
+.desc{margin:1px 0 0;font-size:calc(var(--w)*0.0360);line-height:1.45;text-wrap:balance}
+.sep{color:var(--soft)}
+.menu .rule{margin-top:auto;width:14%;height:1px;background:var(--rule)}
+.menu .names{margin-top:calc(var(--w)*.032);font-size:calc(var(--w)*0.0698);color:var(--deep)}
+.menu .date{margin:calc(var(--w)*.009) 0 0;font-size:calc(var(--w)*0.0349);letter-spacing:.2em;direction:ltr}
+</style>
+
+<main class="stage">
+  <div class="book" id="book">
+    <section class="page menu" aria-label="התפריט">
+      <img class="mono" src="monogram.svg" alt="מונוגרמה T&amp;D">
+      <h1>MENU</h1>
+
+      <h2>Sharing</h2>
+      <p class="share">קרפצ׳ו פילה בקר <span class="sep">|</span> סשימי סלמון בצל מקורמל <span class="sep">|</span> באניים אסאדו שחור לבן</p>
+
+      <h2>First Course</h2>
+      <p class="dish">פילה בורי</p>
+      <p class="desc">על מצע של ריזוטו פטריות וסלסה לימונית</p>
+      <p class="dish">רביול בשר טלה</p>
+      <p class="desc">על מצע של קרם קולורבי ורוטב יין אדום</p>
+
+      <h2>Main Course</h2>
+      <p class="dish">סטייק אנגוס</p>
+      <p class="desc">על הגריל, מונח על פירה כמהין, פטריית פורטובלו ורוטב פלפלת</p>
+      <p class="dish">שווארמה פרגית</p>
+      <p class="desc">על מיני לאפה אותנטית, סלט עלים, בצל סומק, עמבה וטחינה</p>
+
+      <h2>Desserts</h2>
+      <p class="dish">פחזנית</p>
+      <p class="desc">ממולאת קרם פטיסייר ורוטב קרמל מלוח</p>
+      <p class="dish">קראק פאי</p>
+      <p class="desc">קרם מסקרפונה ורוטב טופי</p>
+
+      <div class="rule"></div>
+      <div class="names"><span>Tzuf</span><i>&amp;</i><span>Dor</span></div>
+      <p class="date">29 <span class="sep">|</span> 12 <span class="sep">|</span> 26</p>
+    </section>
+    <div class="shade" id="shade"></div>
+
+    <div class="leaf" id="leaf">
+      <section class="face front cover">
+        <img class="kids" src="kids.png" alt="">
+        <img class="mono" src="monogram.svg" alt="מונוגרמה T&amp;D">
+        <div class="names"><span>Tzuf</span><i>&amp;</i><span>Dor</span></div>
+        <div class="sub">THE WEDDING MENU</div>
+        <div class="gloss" id="gloss"></div>
+      </section>
+      <div class="face back"></div>
+    </div>
+    <button class="open-btn" id="openBtn" aria-label="פתיחת התפריט"></button>
+  </div>
+
+  <div class="hint" id="hint"><span>החליקו ימינה או הקישו לפתיחה</span><span class="arrow" aria-hidden="true">→</span></div>
+</main>
+
+<script>
+{
+  const book=document.getElementById('book'), leaf=document.getElementById('leaf'), btn=document.getElementById('openBtn');
+  const shade=document.getElementById('shade'), gloss=document.getElementById('gloss'), hint=document.getElementById('hint');
+  let angle=0, open=false, drag=null, moved=false;
+
+  const paint=a=>{
+    angle=a;
+    leaf.style.transform=`rotateY(${a}deg)`;
+    const t=Math.min(1,a/180);
+    shade.style.opacity=(Math.sin(t*Math.PI)*0.9).toFixed(3);
+    gloss.style.opacity=(Math.sin(Math.min(1,t*2)*Math.PI/2)*0.8).toFixed(3);
+    leaf.style.opacity=a>172?String(Math.max(0,(180-a)/8)):'1';
+  };
+  let hintTimer=null;
+  const setHint=()=>{
+    clearTimeout(hintTimer);
+    hint.innerHTML=open
+      ?'<span class="arrow" aria-hidden="true" style="animation-direction:reverse">←</span><span>החליקו שמאלה לכריכה</span>'
+      :'<span>החליקו ימינה או הקישו לפתיחה</span><span class="arrow" aria-hidden="true">→</span>';
+    hint.style.opacity='1';
+    if(open) hintTimer=setTimeout(()=>{hint.style.opacity='0'},2600);
+  };
+  const go=o=>{
+    const changed=o!==open;
+    open=o; leaf.classList.add('anim'); paint(o?180:0);
+    btn.setAttribute('aria-label',o?'החליקו שמאלה לחזרה לכריכה':'פתיחת התפריט');
+    if(changed) setHint();
+  };
+  leaf.addEventListener('transitionend',()=>leaf.classList.remove('anim'));
+
+  const down=e=>{ drag={x:e.clientX,w:book.clientWidth,start:angle}; moved=false; leaf.classList.remove('anim','peek'); };
+  const move=e=>{
+    if(!drag) return;
+    const dx=e.clientX-drag.x;
+    if(Math.abs(dx)>6) moved=true;
+    if(moved) paint(Math.max(0,Math.min(180,drag.start+dx/drag.w*200)));
+  };
+  const up=()=>{
+    if(!drag) return;
+    const was=moved, start=drag.start; drag=null;
+    if(!was){ if(!open) go(true); return; }
+    go(start>=90 ? angle>125 : angle>55);
+  };
+  btn.addEventListener('pointerdown',e=>{ btn.setPointerCapture(e.pointerId); down(e); });
+  btn.addEventListener('pointermove',move);
+  btn.addEventListener('pointerup',up);
+  btn.addEventListener('pointercancel',()=>{ drag=null; go(open); });
+  btn.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(true); } });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'&&!open) go(true);
+    else if((e.key==='ArrowLeft'||e.key==='Escape')&&open) go(false);
+  });
+
+  // invite the first turn: the corner lifts a little, once
+  setTimeout(()=>{ if(!open&&!drag&&angle===0) leaf.classList.add('peek'); },1200);
+  leaf.addEventListener('animationend',()=>leaf.classList.remove('peek'));
+  // pinch-zoom: while zoomed in, let the browser pan freely and pause page turning
+  const vv=window.visualViewport;
+  if(vv){ const z=()=>{ const on=vv.scale>1.04; document.body.classList.toggle('zoomed',on); if(on&&drag){drag=null;go(open);} };
+    vv.addEventListener('resize',z); z(); }
+  paint(0);
+}
+</script>
+</body>
+</html>
