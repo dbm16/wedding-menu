@@ -16,17 +16,17 @@
 @font-face{font-family:'Synopsis';src:url('synopsis-regular.ttf') format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:'Synopsis';src:url('synopsis-demibold.ttf') format('truetype');font-weight:600;font-display:swap}
 :root{color-scheme:light;--table:#e7e1d6;--paper:#fbf8f2;--ink:#4f4434;--deep:#463b2d;--soft:#9a8a70;--rule:#cdbfa8;
-  --w:min(95vw, calc((100svh - 64px) / 2.2), 540px);--h:calc(var(--w) * 2.2)}
+  --z:1;--w:calc(min(95vw, calc((100svh - 92px) / 2.2), 540px) * var(--z));--h:calc(var(--w) * 2.2)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%;overflow:hidden}body{height:100%}
 body{margin:0;background:radial-gradient(120% 90% at 50% 30%,#f1ece4 0%,var(--table) 60%,#d9d1c4 100%);color:var(--ink);
-  font-family:'Synopsis',system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+  font-family:'Synopsis',system-ui,sans-serif;overflow:auto;display:flex;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.stage{display:flex;flex-direction:column;align-items:center;gap:calc(var(--w)*0.04)}
+.stage{margin:auto;padding:10px 8px 78px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .book{position:relative;width:var(--w);height:var(--h);perspective:calc(var(--w)*4);touch-action:pan-y}
 .page,.face{position:absolute;inset:0;background:var(--paper);overflow:hidden;
   box-shadow:0 1px 2px rgba(70,55,35,.18),0 calc(var(--w)*.04) calc(var(--w)*.09) rgba(70,55,35,.18)}
@@ -40,11 +40,18 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 30%,#f1ece4 0%,var(--ta
 .face .gloss{background:linear-gradient(90deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 70%,rgba(70,55,35,.08) 100%)}
 .shade{z-index:1;background:linear-gradient(270deg,rgba(60,45,25,.28),rgba(60,45,25,0) 70%)}
 .open-btn{position:absolute;inset:0;z-index:3;background:none;border:0;cursor:grab;touch-action:pinch-zoom}
-body.zoomed .open-btn{touch-action:auto;pointer-events:none}
-body{overflow:auto}
+body.zoomed .open-btn{touch-action:pan-x pan-y pinch-zoom;cursor:pointer}
 .open-btn:focus-visible{outline:2px solid var(--deep);outline-offset:4px}
-.hint{font-size:calc(var(--w)*0.034);color:var(--soft);letter-spacing:.3px;display:flex;align-items:center;gap:8px;min-height:44px;transition:opacity .4s}
+.hint{position:fixed;z-index:19;right:16px;left:150px;bottom:max(14px,env(safe-area-inset-bottom));height:52px;justify-content:flex-start;font-size:15px;color:var(--soft);letter-spacing:.3px;display:flex;align-items:center;gap:8px;min-height:44px;transition:opacity .4s}
 .arrow{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
+.zoom{position:fixed;transform:translateZ(0);left:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;display:flex;gap:8px;align-items:center}
+.zoom button{width:52px;height:52px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--deep);
+  font:400 28px/1 'Cormorant Garamond',serif;box-shadow:0 2px 8px rgba(70,55,35,.18);cursor:pointer;display:grid;place-items:center}
+.zoom button:disabled{opacity:.4;cursor:default}
+.zoom button:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+.zoom .flip{width:auto;border-radius:99px;padding:0 18px;font:400 16px/1 'Synopsis',sans-serif;display:none}
+body.zoomed .zoom .flip{display:grid}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 @keyframes peek{0%,100%{transform:rotateY(0)}45%{transform:rotateY(24deg)}}
 .leaf.peek{animation:peek 1.6s ease-in-out}
@@ -123,6 +130,12 @@ body{overflow:auto}
 
   <div class="hint" id="hint"><span>החליקו ימינה או הקישו לפתיחה</span><span class="arrow" aria-hidden="true">→</span></div>
 </main>
+<div class="zoom" role="group" aria-label="גודל התצוגה">
+  <button type="button" id="zin" aria-label="הגדלה">+</button>
+  <button type="button" id="zout" aria-label="הקטנה" disabled>−</button>
+  <button type="button" class="flip" id="zflip">לתפריט</button>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
 {
@@ -147,7 +160,7 @@ body{overflow:auto}
     hint.style.opacity='1';
     if(open) hintTimer=setTimeout(()=>{hint.style.opacity='0'},2600);
   };
-  const go=o=>{
+  let go=o=>{
     const changed=o!==open;
     open=o; leaf.classList.add('anim'); paint(o?180:0);
     btn.setAttribute('aria-label',o?'החליקו שמאלה לחזרה לכריכה':'פתיחת התפריט');
@@ -181,10 +194,50 @@ body{overflow:auto}
   // invite the first turn: the corner lifts a little, once
   setTimeout(()=>{ if(!open&&!drag&&angle===0) leaf.classList.add('peek'); },1200);
   leaf.addEventListener('animationend',()=>leaf.classList.remove('peek'));
-  // pinch-zoom: while zoomed in, let the browser pan freely and pause page turning
+  // zoom: big buttons (for everyone, especially older guests) and pinch; while zoomed, a finger scrolls the card
+  const levels=[1,1.3,1.6,2,2.5]; let zi=0; let pinch=false;
+  const zin=document.getElementById('zin'), zout=document.getElementById('zout'), zflip=document.getElementById('zflip');
+  const syncZoom=()=>{
+    const on=zi>0||pinch; document.body.classList.toggle('zoomed',on);
+    zin.disabled=zi===levels.length-1; zout.disabled=zi===0;
+    zflip.textContent=open?'לכריכה':'לתפריט';
+  };
+  const setZoom=i=>{
+    const B=document.body, fx=(Math.abs(B.scrollLeft)+B.clientWidth/2)/Math.max(1,B.scrollWidth), fy=(B.scrollTop+B.clientHeight/2)/Math.max(1,B.scrollHeight);
+    zi=Math.max(0,Math.min(levels.length-1,i));
+    document.documentElement.style.setProperty('--z',levels[zi]);
+    syncZoom();
+    requestAnimationFrame(()=>{ const x=fx*B.scrollWidth-B.clientWidth/2; B.scrollTo({left:getComputedStyle(B).direction==='rtl'?-x:x, top:fy*B.scrollHeight-B.clientHeight/2}); });
+  };
+  zin.addEventListener('click',()=>setZoom(zi+1));
+  zout.addEventListener('click',()=>setZoom(zi-1));
+  zflip.addEventListener('click',()=>{ go(!open); syncZoom(); });
   const vv=window.visualViewport;
-  if(vv){ const z=()=>{ const on=vv.scale>1.04; document.body.classList.toggle('zoomed',on); if(on&&drag){drag=null;go(open);} };
-    vv.addEventListener('resize',z); z(); }
+  if(vv){ const z=()=>{ pinch=vv.scale>1.04; syncZoom(); }; vv.addEventListener('resize',z); z(); }
+  const _go=go; go=o=>{ _go(o); syncZoom(); };
+
+  // confetti on arrival, in the card's own golds and ivories
+  const cv=document.getElementById('confetti');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches && cv.getContext){
+    const ctx=cv.getContext('2d'); const dpr=Math.min(2,devicePixelRatio||1);
+    const size=()=>{ cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; }; size(); addEventListener('resize',size);
+    const cols=['#c8b07e','#e6d6b4','#b39566','#fbf8f2','#9a8a70','#dcc9a2','#efe4cc'];
+    const P=Array.from({length:Math.round(Math.min(170,innerWidth/2.2))},()=>({
+      x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*0.6, w:5+Math.random()*7, h:3+Math.random()*5,
+      vx:-0.6+Math.random()*1.2, vy:1.6+Math.random()*2.2, r:Math.random()*6.28, vr:-0.12+Math.random()*0.24,
+      c:cols[(Math.random()*cols.length)|0], round:Math.random()<0.3, sway:Math.random()*6.28 }));
+    const t0=performance.now();
+    const tick=t=>{
+      const el=(t-t0)/1000; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,innerWidth,innerHeight);
+      ctx.globalAlpha=el>3.6?Math.max(0,1-(el-3.6)/1.2):1;
+      for(const p of P){ p.sway+=0.04; p.x+=p.vx+Math.sin(p.sway)*0.6; p.y+=p.vy; p.r+=p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c;
+        if(p.round){ ctx.beginPath(); ctx.arc(0,0,p.h*0.7,0,6.28); ctx.fill(); } else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.sway)));
+        ctx.restore(); }
+      if(el<4.8) requestAnimationFrame(tick); else cv.remove();
+    };
+    requestAnimationFrame(tick);
+  } else cv.remove();
   paint(0);
 }
 </script>
